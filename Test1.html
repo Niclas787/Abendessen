@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wochenplan Abendessen</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f2ec;--surface:#fff;--surface2:#f0ede6;
+  --accent:#2d6a4f;--accent-light:#d8f0e6;
+  --text:#1a1a18;--text2:#5a5a55;--text3:#9a9a94;
+  --border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.14);
+  --radius:14px;--radius-sm:8px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* HEADER */
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:20}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.logo-text{font-family:'DM Serif Display',serif;font-size:20px}
+.header-right{display:flex;align-items:center;gap:10px}
+.suggest-all-btn{display:flex;align-items:center;gap:6px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);padding:8px 14px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity .15s}
+.suggest-all-btn:hover{opacity:.88}
+.suggest-all-btn:disabled{opacity:.5;cursor:not-allowed}
+.spinner{width:13px;height:13px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.week-nav{display:flex;align-items:center;gap:8px}
+.week-nav button{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);width:34px;height:34px;cursor:pointer;font-size:18px;color:var(--text2);display:flex;align-items:center;justify-content:center;transition:background .15s}
+.week-nav button:hover{background:#e4e0d8}
+.week-label{font-size:13px;color:var(--text2);min-width:130px;text-align:center;font-weight:500}
+
+/* MAIN */
+.main{max-width:800px;margin:0 auto;padding:2rem 1.5rem}
+.week-header{margin-bottom:1.5rem;display:flex;align-items:baseline;gap:12px}
+.week-header h2{font-family:'DM Serif Display',serif;font-size:26px;font-weight:400}
+.week-header span{font-size:13px;color:var(--text3)}
+.days-list{display:flex;flex-direction:column;gap:12px}
+
+/* PERSONS BAR */
+.persons-bar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 20px;margin-bottom:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.persons-bar label{font-size:13px;color:var(--text2);font-weight:500;margin-right:4px}
+.person-tags{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.person-tag{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;border:1px solid var(--border2);font-size:12px;background:var(--surface2)}
+.person-tag .dot{width:8px;height:8px;border-radius:50%}
+.add-person-form{display:flex;gap:6px}
+.add-person-form input{border:1px solid var(--border2);border-radius:var(--radius-sm);padding:5px 10px;font-size:12px;font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text);width:110px}
+.add-person-form input:focus{outline:none;border-color:var(--accent)}
+.add-person-btn{background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);padding:5px 10px;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.remove-person-btn{background:none;border:none;cursor:pointer;color:var(--text3);font-size:14px;line-height:1;padding:0}
+
+/* DAY CARD */
+.day-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;animation:slideIn .3s ease both}
+.day-card.today{border-color:var(--accent);border-width:1.5px}
+@keyframes slideIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.day-head{display:flex;align-items:center;gap:16px;padding:14px 20px;background:var(--surface2);border-bottom:1px solid var(--border)}
+.day-card.today .day-head{background:var(--accent-light)}
+.day-num{font-family:'DM Serif Display',serif;font-size:32px;line-height:1;min-width:40px}
+.day-card.today .day-num{color:var(--accent)}
+.day-name{font-size:15px;font-weight:500}
+.day-date-full{font-size:12px;color:var(--text3);margin-top:1px}
+.today-badge{background:var(--accent);color:#fff;font-size:11px;font-weight:500;padding:3px 11px;border-radius:20px}
+.day-head-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.day-suggest-btn{display:flex;align-items:center;gap:5px;background:none;border:1px solid var(--border2);border-radius:var(--radius-sm);padding:5px 10px;font-size:12px;color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .12s}
+.day-suggest-btn:hover{background:var(--surface)}
+.day-suggest-btn:disabled{opacity:.4;cursor:not-allowed}
+.mini-spin{width:11px;height:11px;border:1.5px solid rgba(0,0,0,.15);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+
+/* DINNER CELL */
+.dinner-cell{padding:16px 20px;cursor:pointer;transition:background .12s;min-height:72px}
+.dinner-cell:hover{background:#fafaf8}
+.dinner-label{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);font-weight:500;margin-bottom:6px}
+.dinner-content{display:flex;align-items:center;gap:10px}
+.dinner-emoji{font-size:22px;line-height:1}
+.dinner-info{flex:1}
+.dinner-name{font-size:14px;font-weight:500;color:var(--text)}
+.dinner-person{font-size:12px;color:var(--text3);margin-top:2px;display:flex;align-items:center;gap:4px}
+.dinner-person .pdot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.dinner-empty{font-size:13px;color:var(--text3);display:flex;align-items:center;gap:5px}
+.del-btn{background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px;padding:0;line-height:1}
+.del-btn:hover{color:var(--text2)}
+
+.ai-suggestion{margin-top:6px;display:flex;align-items:center;gap:6px}
+.ai-chip{font-size:11px;color:var(--accent);background:var(--accent-light);padding:2px 8px;border-radius:20px;display:flex;align-items:center;gap:4px;max-width:160px;overflow:hidden}
+.ai-chip-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ai-accept-btn{font-size:11px;color:var(--accent);background:none;border:1px solid var(--accent);border-radius:4px;padding:1px 7px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .1s;white-space:nowrap}
+.ai-accept-btn:hover{background:var(--accent);color:#fff}
+.loading-chip{font-size:11px;color:var(--text3);display:flex;align-items:center;gap:4px;margin-top:6px}
+
+/* ===== MODALS ===== */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+
+/* Picker modal */
+.picker{background:var(--surface);border-radius:var(--radius);width:380px;max-width:95vw;padding:20px;border:1px solid var(--border);animation:popIn .18s ease}
+@keyframes popIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.modal-head h3{font-size:15px;font-weight:500}
+.modal-close{background:none;border:none;cursor:pointer;font-size:20px;color:var(--text3);line-height:1}
+.search-box{width:100%;border:1px solid var(--border2);border-radius:var(--radius-sm);padding:8px 12px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--surface2);margin-bottom:10px}
+.search-box:focus{outline:none;border-color:var(--accent)}
+.recipe-list{display:flex;flex-direction:column;gap:5px;max-height:320px;overflow-y:auto}
+.recipe-list::-webkit-scrollbar{width:4px}
+.recipe-list::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.recipe-btn{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:none;cursor:pointer;width:100%;text-align:left;font-family:'DM Sans',sans-serif;transition:background .1s}
+.recipe-btn:hover{background:var(--surface2);border-color:var(--border2)}
+.recipe-btn .em{font-size:20px}
+.recipe-btn .rname{font-size:13px;color:var(--text);flex:1}
+.recipe-btn .arr{font-size:15px;color:var(--text3)}
+
+/* Detail modal */
+.detail-modal{background:var(--surface);border-radius:var(--radius);width:440px;max-width:96vw;max-height:88vh;overflow-y:auto;border:1px solid var(--border);animation:popIn .18s ease}
+.detail-modal::-webkit-scrollbar{width:4px}
+.detail-modal::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.detail-hero{padding:24px 24px 16px;border-bottom:1px solid var(--border)}
+.detail-emoji{font-size:40px;margin-bottom:10px}
+.detail-title{font-family:'DM Serif Display',serif;font-size:22px;font-weight:400;margin-bottom:4px}
+.detail-meta{font-size:12px;color:var(--text3)}
+.detail-body{padding:20px 24px}
+.detail-section{margin-bottom:20px}
+.detail-section h4{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);font-weight:500;margin-bottom:10px}
+.ingredient-list{display:flex;flex-direction:column;gap:5px}
+.ingredient-item{display:flex;align-items:center;gap:10px;font-size:13px;padding:6px 10px;background:var(--surface2);border-radius:var(--radius-sm)}
+.ingredient-item .ing-emoji{font-size:16px;width:22px;text-align:center}
+.ingredient-item .ing-name{flex:1;color:var(--text)}
+.ingredient-item .ing-amount{color:var(--text3);font-size:12px}
+.person-select{display:flex;flex-wrap:wrap;gap:8px}
+.person-option{display:flex;align-items:center;gap:7px;padding:8px 14px;border:1.5px solid var(--border2);border-radius:20px;cursor:pointer;font-size:13px;background:none;font-family:'DM Sans',sans-serif;color:var(--text);transition:all .12s}
+.person-option:hover{background:var(--surface2)}
+.person-option.selected{border-color:var(--accent);background:var(--accent-light);color:var(--accent);font-weight:500}
+.person-option .pdot{width:9px;height:9px;border-radius:50%}
+.no-person-opt{font-size:13px;color:var(--text3);padding:8px 14px;border:1.5px dashed var(--border2);border-radius:20px;cursor:pointer;font-family:'DM Sans',sans-serif;background:none;transition:all .12s}
+.no-person-opt:hover{background:var(--surface2)}
+.no-person-opt.selected{border-color:var(--text3);color:var(--text2)}
+.detail-actions{display:flex;gap:8px;padding:16px 24px;border-top:1px solid var(--border);position:sticky;bottom:0;background:var(--surface)}
+.btn-primary{flex:1;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);padding:10px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-primary:hover{opacity:.9}
+.btn-secondary{background:none;border:1px solid var(--border2);border-radius:var(--radius-sm);padding:10px 16px;font-size:13px;color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-secondary:hover{background:var(--surface2)}
+
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:#1a1a18;color:#fff;font-size:13px;padding:10px 18px;border-radius:20px;z-index:300;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+
+@media(max-width:600px){
+  header{padding:0 1rem;height:auto;flex-wrap:wrap;gap:6px;padding:10px 1rem}
+  .main{padding:1rem}
+  .suggest-all-btn span:last-child{display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🍽️</div>
+    <span class="logo-text">Abendessen-Plan</span>
+  </div>
+  <div class="header-right">
+    <button class="suggest-all-btn" id="suggestAllBtn" onclick="suggestAll()">
+      <span>✨</span><span> Woche vorschlagen</span>
+    </button>
+    <div class="week-nav">
+      <button onclick="shiftWeek(-1)">&#8249;</button>
+      <span class="week-label" id="weekLabel"></span>
+      <button onclick="shiftWeek(1)">&#8250;</button>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+  <div class="week-header">
+    <h2 id="weekTitle">Diese Woche</h2>
+    <span id="weekRange"></span>
+  </div>
+
+  <!-- Persons -->
+  <div class="persons-bar">
+    <label>Personen:</label>
+    <div class="person-tags" id="personTags"></div>
+    <div class="add-person-form">
+      <input type="text" id="newPersonInput" placeholder="Name…" maxlength="18" onkeydown="if(event.key==='Enter')addPerson()">
+      <button class="add-person-btn" onclick="addPerson()">+ Hinzufügen</button>
+    </div>
+  </div>
+
+  <div class="days-list" id="daysList"></div>
+</main>
+
+<!-- Picker overlay -->
+<div class="overlay" id="pickerOverlay" onclick="overlayClick(event,'pickerOverlay')">
+  <div class="picker" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <h3 id="pickerTitle">Gericht wählen</h3>
+      <button class="modal-close" onclick="closePicker()">&#215;</button>
+    </div>
+    <input class="search-box" id="searchBox" placeholder="Suchen…" oninput="renderPickerList()">
+    <div class="recipe-list" id="recipeList"></div>
+  </div>
+</div>
+
+<!-- Detail overlay -->
+<div class="overlay" id="detailOverlay" onclick="overlayClick(event,'detailOverlay')">
+  <div class="detail-modal" onclick="event.stopPropagation()">
+    <div class="detail-hero">
+      <div class="detail-emoji" id="dEmoji"></div>
+      <div class="detail-title" id="dTitle"></div>
+      <div class="detail-meta" id="dMeta"></div>
+    </div>
+    <div class="detail-body">
+      <div class="detail-section">
+        <h4>Zutaten (4 Personen)</h4>
+        <div class="ingredient-list" id="dIngredients"></div>
+      </div>
+      <div class="detail-section">
+        <h4>Zuständige Person</h4>
+        <div class="person-select" id="dPersonSelect"></div>
+      </div>
+    </div>
+    <div class="detail-actions">
+      <button class="btn-secondary" onclick="closeDetail()">Schließen</button>
+      <button class="btn-primary" onclick="saveDetail()">Speichern ✓</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== DATA ===================== */
+const WEEKDAYS = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+const MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+
+const PERSON_COLORS = ['#e76f51','#2a9d8f','#e9c46a','#6a67ce','#f4a261','#264653','#e63946','#43aa8b'];
+
+const RECIPES = [
+  {id:1,name:'Spaghetti Bolognese',em:'🍝',time:40,tags:['Pasta','Fleisch'],ingredients:[
+    {em:'🍝',name:'Spaghetti',amount:'400 g'},{em:'🥩',name:'Hackfleisch',amount:'500 g'},
+    {em:'🧅',name:'Zwiebel',amount:'2 Stück'},{em:'🧄',name:'Knoblauch',amount:'3 Zehen'},
+    {em:'🍅',name:'Tomaten (Dose)',amount:'2 × 400 g'},{em:'🫒',name:'Olivenöl',amount:'3 EL'},
+    {em:'🌿',name:'Basilikum',amount:'1 Bund'},{em:'🧀',name:'Parmesan',amount:'60 g'}
+  ]},
+  {id:2,name:'Hähnchen Curry',em:'🍛',time:35,tags:['Geflügel','Asiatisch'],ingredients:[
+    {em:'🍗',name:'Hähnchenbrust',amount:'600 g'},{em:'🥛',name:'Kokosmilch',amount:'400 ml'},
+    {em:'🫑',name:'Paprika',amount:'2 Stück'},{em:'🧅',name:'Zwiebel',amount:'1 Stück'},
+    {em:'🧄',name:'Knoblauch',amount:'2 Zehen'},{em:'🫙',name:'Curry-Paste',amount:'2 EL'},
+    {em:'🍚',name:'Basmati-Reis',amount:'300 g'},{em:'🌿',name:'Koriander',amount:'½ Bund'}
+  ]},
+  {id:3,name:'Grillsteak & Gemüse',em:'🥩',time:25,tags:['Fleisch','Grill'],ingredients:[
+    {em:'🥩',name:'Ribeye-Steak',amount:'4 × 200 g'},{em:'🥦',name:'Brokkoli',amount:'1 Kopf'},
+    {em:'🥕',name:'Karotten',amount:'4 Stück'},{em:'🧄',name:'Knoblauch',amount:'2 Zehen'},
+    {em:'🫒',name:'Olivenöl',amount:'4 EL'},{em:'🌿',name:'Rosmarin',amount:'2 Zweige'},
+    {em:'🧂',name:'Meersalz',amount:'nach Bedarf'}
+  ]},
+  {id:4,name:'Lachs & Kartoffeln',em:'🐟',time:30,tags:['Fisch'],ingredients:[
+    {em:'🐟',name:'Lachsfilet',amount:'4 × 180 g'},{em:'🥔',name:'Kartoffeln',amount:'800 g'},
+    {em:'🍋',name:'Zitrone',amount:'1 Stück'},{em:'🧄',name:'Knoblauch',amount:'2 Zehen'},
+    {em:'🫒',name:'Olivenöl',amount:'3 EL'},{em:'🌿',name:'Dill',amount:'1 Bund'},
+    {em:'🧈',name:'Butter',amount:'40 g'}
+  ]},
+  {id:5,name:'Gemüsepfanne',em:'🫑',time:20,tags:['Vegetarisch','Schnell'],ingredients:[
+    {em:'🫑',name:'Paprika (mix)',amount:'3 Stück'},{em:'🥦',name:'Brokkoli',amount:'1 Kopf'},
+    {em:'🧅',name:'Zwiebel',amount:'2 Stück'},{em:'🥕',name:'Karotten',amount:'3 Stück'},
+    {em:'🍄',name:'Champignons',amount:'250 g'},{em:'🫒',name:'Olivenöl',amount:'3 EL'},
+    {em:'🥫',name:'Sojasauce',amount:'2 EL'},{em:'🍚',name:'Reis',amount:'300 g'}
+  ]},
+  {id:6,name:'Pasta Arrabiata',em:'🍝',time:25,tags:['Pasta','Vegetarisch'],ingredients:[
+    {em:'🍝',name:'Penne',amount:'400 g'},{em:'🍅',name:'Tomaten (Dose)',amount:'2 × 400 g'},
+    {em:'🌶️',name:'Chili',amount:'2 Stück'},{em:'🧄',name:'Knoblauch',amount:'4 Zehen'},
+    {em:'🫒',name:'Olivenöl',amount:'4 EL'},{em:'🌿',name:'Petersilie',amount:'1 Bund'},
+    {em:'🧀',name:'Parmesan',amount:'50 g'}
+  ]},
+  {id:7,name:'Schnitzel & Salat',em:'🍽️',time:30,tags:['Fleisch','Klassisch'],ingredients:[
+    {em:'🥩',name:'Schweineschnitzel',amount:'4 × 180 g'},{em:'🥚',name:'Eier',amount:'2 Stück'},
+    {em:'🍞',name:'Semmelbrösel',amount:'150 g'},{em:'🌾',name:'Mehl',amount:'80 g'},
+    {em:'🧈',name:'Butterschmalz',amount:'100 g'},{em:'🥗',name:'Gemischter Salat',amount:'1 Kopf'},
+    {em:'🍋',name:'Zitrone',amount:'1 Stück'}
+  ]},
+  {id:8,name:'Tacos',em:'🌮',time:30,tags:['Mexikanisch'],ingredients:[
+    {em:'🌮',name:'Taco-Schalen',amount:'12 Stück'},{em:'🥩',name:'Hackfleisch',amount:'500 g'},
+    {em:'🫑',name:'Paprika',amount:'2 Stück'},{em:'🧅',name:'Rote Zwiebel',amount:'1 Stück'},
+    {em:'🧀',name:'Cheddar',amount:'150 g'},{em:'🥬',name:'Salat',amount:'½ Kopf'},
+    {em:'🍅',name:'Tomaten',amount:'2 Stück'},{em:'🥑',name:'Avocado',amount:'2 Stück'},
+    {em:'🍋',name:'Limette',amount:'1 Stück'}
+  ]},
+  {id:9,name:'Flammkuchen',em:'🫓',time:25,tags:['Vegetarisch','Schnell'],ingredients:[
+    {em:'🫓',name:'Flammkuchen-Teig',amount:'2 Stück'},{em:'🧅',name:'Zwiebeln',amount:'3 Stück'},
+    {em:'🥓',name:'Speck',amount:'150 g'},{em:'🫙',name:'Crème fraîche',amount:'200 g'},
+    {em:'🧀',name:'Gruyère',amount:'100 g'},{em:'🌿',name:'Schnittlauch',amount:'½ Bund'}
+  ]},
+  {id:10,name:'Hühnchen & Reis',em:'🍗',time:35,tags:['Geflügel'],ingredients:[
+    {em:'🍗',name:'Hähnchenschenkel',amount:'8 Stück'},{em:'🍚',name:'Langkornreis',amount:'400 g'},
+    {em:'🧄',name:'Knoblauch',amount:'4 Zehen'},{em:'🧅',name:'Zwiebel',amount:'2 Stück'},
+    {em:'🫙',name:'Hühnerbrühe',amount:'500 ml'},{em:'🌿',name:'Thymian',amount:'4 Zweige'},
+    {em:'🫒',name:'Olivenöl',amount:'3 EL'}
+  ]},
+  {id:11,name:'Pizza Margherita',em:'🍕',time:45,tags:['Vegetarisch','Italienisch'],ingredients:[
+    {em:'🌾',name:'Pizzateig',amount:'600 g'},{em:'🍅',name:'Tomatensoße',amount:'300 ml'},
+    {em:'🧀',name:'Mozzarella',amount:'400 g'},{em:'🌿',name:'Basilikum',amount:'1 Bund'},
+    {em:'🫒',name:'Olivenöl',amount:'2 EL'},{em:'🧂',name:'Salz & Pfeffer',amount:'nach Bedarf'}
+  ]},
+  {id:12,name:'Rindereintopf',em:'🫕',time:90,tags:['Fleisch','Eintopf'],ingredients:[
+    {em:'🥩',name:'Rindergulasch',amount:'700 g'},{em:'🥔',name:'Kartoffeln',amount:'600 g'},
+    {em:'🥕',name:'Karotten',amount:'4 Stück'},{em:'🧅',name:'Zwiebeln',amount:'2 Stück'},
+    {em:'🫙',name:'Rinderfond',amount:'800 ml'},{em:'🍷',name:'Rotwein',amount:'150 ml'},
+    {em:'🌿',name:'Lorbeerblätter',amount:'2 Stück'},{em:'🫙',name:'Tomatenmark',amount:'2 EL'}
+  ]},
+  {id:13,name:'Linsensoup',em:'🍲',time:40,tags:['Vegetarisch','Eintopf'],ingredients:[
+    {em:'🌾',name:'Rote Linsen',amount:'400 g'},{em:'🧅',name:'Zwiebeln',amount:'2 Stück'},
+    {em:'🥕',name:'Karotten',amount:'3 Stück'},{em:'🧄',name:'Knoblauch',amount:'3 Zehen'},
+    {em:'🍅',name:'Tomaten (Dose)',amount:'400 g'},{em:'🫙',name:'Gemüsebrühe',amount:'1 L'},
+    {em:'🌶️',name:'Kreuzkümmel',amount:'1 TL'},{em:'🍋',name:'Zitrone',amount:'1 Stück'}
+  ]},
+  {id:14,name:'Fischstäbchen & Kartoffelpüree',em:'🐠',time:30,tags:['Fisch','Klassisch'],ingredients:[
+    {em:'🐠',name:'Fischstäbchen',amount:'20 Stück'},{em:'🥔',name:'Kartoffeln',amount:'800 g'},
+    {em:'🧈',name:'Butter',amount:'60 g'},{em:'🥛',name:'Milch',amount:'100 ml'},
+    {em:'🧂',name:'Muskatnuss',amount:'1 Prise'},{em:'🫙',name:'Remoulade',amount:'4 EL'}
+  ]},
+  {id:15,name:'Gyros & Tzatziki',em:'🥙',time:35,tags:['Griechisch','Fleisch'],ingredients:[
+    {em:'🥩',name:'Schweinefleisch',amount:'600 g'},{em:'🫓',name:'Pita-Brot',amount:'4 Stück'},
+    {em:'🥒',name:'Gurke',amount:'1 Stück'},{em:'🧄',name:'Knoblauch',amount:'2 Zehen'},
+    {em:'🫙',name:'Griechischer Joghurt',amount:'300 g'},{em:'🫒',name:'Olivenöl',amount:'3 EL'},
+    {em:'🌿',name:'Oregano',amount:'1 TL'},{em:'🧅',name:'Rote Zwiebel',amount:'1 Stück'}
+  ]},
+  {id:16,name:'Ramen',em:'🍜',time:50,tags:['Asiatisch','Suppe'],ingredients:[
+    {em:'🍜',name:'Ramen-Nudeln',amount:'400 g'},{em:'🍗',name:'Hähnchenbrust',amount:'400 g'},
+    {em:'🥚',name:'Eier',amount:'4 Stück'},{em:'🧅',name:'Frühlingszwiebeln',amount:'4 Stück'},
+    {em:'🌾',name:'Miso-Paste',amount:'3 EL'},{em:'🫙',name:'Hühnerbrühe',amount:'1,5 L'},
+    {em:'🌿',name:'Ingwer',amount:'20 g'},{em:'🥬',name:'Pak Choi',amount:'2 Stück'}
+  ]},
+  {id:17,name:'Lasagne',em:'🫙',time:75,tags:['Pasta','Fleisch','Italienisch'],ingredients:[
+    {em:'🌾',name:'Lasagneblätter',amount:'250 g'},{em:'🥩',name:'Hackfleisch',amount:'600 g'},
+    {em:'🍅',name:'Tomaten (Dose)',amount:'2 × 400 g'},{em:'🥛',name:'Milch',amount:'600 ml'},
+    {em:'🧈',name:'Butter',amount:'60 g'},{em:'🌾',name:'Mehl',amount:'60 g'},
+    {em:'🧀',name:'Mozzarella',amount:'250 g'},{em:'🧀',name:'Parmesan',amount:'80 g'}
+  ]},
+  {id:18,name:'Gefüllte Paprika',em:'🫑',time:55,tags:['Fleisch','Klassisch'],ingredients:[
+    {em:'🫑',name:'Paprika',amount:'4 Stück'},{em:'🥩',name:'Hackfleisch',amount:'400 g'},
+    {em:'🍚',name:'Reis',amount:'150 g'},{em:'🧅',name:'Zwiebel',amount:'1 Stück'},
+    {em:'🍅',name:'Tomatensoße',amount:'400 ml'},{em:'🧄',name:'Knoblauch',amount:'2 Zehen'},
+    {em:'🧀',name:'Käse',amount:'100 g'}
+  ]},
+  {id:19,name:'Burger',em:'🍔',time:30,tags:['Fleisch','Schnell'],ingredients:[
+    {em:'🥩',name:'Burger-Patties',amount:'4 × 180 g'},{em:'🍞',name:'Burger-Buns',amount:'4 Stück'},
+    {em:'🧀',name:'Cheddar',amount:'4 Scheiben'},{em:'🥬',name:'Salat',amount:'4 Blätter'},
+    {em:'🍅',name:'Tomate',amount:'1 Stück'},{em:'🧅',name:'Rote Zwiebel',amount:'1 Stück'},
+    {em:'🥒',name:'Gurke',amount:'½ Stück'},{em:'🫙',name:'Sauce',amount:'nach Bedarf'}
+  ]},
+  {id:20,name:'Shakshuka',em:'🍳',time:25,tags:['Vegetarisch','Schnell'],ingredients:[
+    {em:'🥚',name:'Eier',amount:'6 Stück'},{em:'🍅',name:'Tomaten (Dose)',amount:'2 × 400 g'},
+    {em:'🫑',name:'Paprika',amount:'2 Stück'},{em:'🧅',name:'Zwiebel',amount:'1 Stück'},
+    {em:'🧄',name:'Knoblauch',amount:'3 Zehen'},{em:'🌶️',name:'Harissa',amount:'1 EL'},
+    {em:'🌿',name:'Petersilie',amount:'½ Bund'},{em:'🫓',name:'Fladenbrot',amount:'1 Stück'}
+  ]},
+  {id:21,name:'Teriyaki-Lachs',em:'🍱',time:25,tags:['Fisch','Asiatisch'],ingredients:[
+    {em:'🐟',name:'Lachsfilet',amount:'4 × 180 g'},{em:'🥫',name:'Sojasauce',amount:'4 EL'},
+    {em:'🍯',name:'Honig',amount:'2 EL'},{em:'🌿',name:'Ingwer',amount:'15 g'},
+    {em:'🧄',name:'Knoblauch',amount:'2 Zehen'},{em:'🍚',name:'Reis',amount:'320 g'},
+    {em:'🥦',name:'Brokkoli',amount:'1 Kopf'}
+  ]},
+  {id:22,name:'Schweinebraten',em:'🍖',time:120,tags:['Fleisch','Klassisch'],ingredients:[
+    {em:'🥩',name:'Schweineschulter',amount:'1,5 kg'},{em:'🧅',name:'Zwiebeln',amount:'3 Stück'},
+    {em:'🥕',name:'Karotten',amount:'3 Stück'},{em:'🧄',name:'Knoblauch',amount:'4 Zehen'},
+    {em:'🍺',name:'Dunkelbier',amount:'330 ml'},{em:'🫙',name:'Fleischbrühe',amount:'400 ml'},
+    {em:'🥔',name:'Kartoffelklöße',amount:'8 Stück'},{em:'🌿',name:'Majoran',amount:'1 TL'}
+  ]},
+  {id:23,name:'Sushi Bowl',em:'🍣',time:35,tags:['Fisch','Asiatisch'],ingredients:[
+    {em:'🍚',name:'Sushi-Reis',amount:'400 g'},{em:'🐟',name:'Lachs (roh)',amount:'300 g'},
+    {em:'🥒',name:'Gurke',amount:'1 Stück'},{em:'🥑',name:'Avocado',amount:'2 Stück'},
+    {em:'🥕',name:'Karotten',amount:'2 Stück'},{em:'🥫',name:'Sojasauce',amount:'4 EL'},
+    {em:'🫙',name:'Sesamöl',amount:'1 EL'},{em:'🌾',name:'Sesam',amount:'2 EL'}
+  ]},
+  {id:24,name:'Kürbissuppe',em:'🎃',time:40,tags:['Vegetarisch','Suppe'],ingredients:[
+    {em:'🎃',name:'Hokkaido-Kürbis',amount:'1 kg'},{em:'🧅',name:'Zwiebel',amount:'1 Stück'},
+    {em:'🧄',name:'Knoblauch',amount:'2 Zehen'},{em:'🥛',name:'Kokosmilch',amount:'200 ml'},
+    {em:'🫙',name:'Gemüsebrühe',amount:'800 ml'},{em:'🌿',name:'Ingwer',amount:'20 g'},
+    {em:'🫙',name:'Crème fraîche',amount:'4 EL'}
+  ]},
+  {id:25,name:'Spinat-Ricotta-Cannelloni',em:'🧆',time:60,tags:['Vegetarisch','Pasta','Italienisch'],ingredients:[
+    {em:'🌾',name:'Cannelloni',amount:'250 g'},{em:'🥬',name:'Spinat',amount:'500 g'},
+    {em:'🧀',name:'Ricotta',amount:'400 g'},{em:'🥚',name:'Eier',amount:'2 Stück'},
+    {em:'🍅',name:'Tomatensoße',amount:'500 ml'},{em:'🧀',name:'Mozzarella',amount:'200 g'},
+    {em:'🧀',name:'Parmesan',amount:'60 g'},{em:'🧂',name:'Muskatnuss',amount:'1 Prise'}
+  ]},
+  {id:26,name:'Pad Thai',em:'🥡',time:30,tags:['Asiatisch'],ingredients:[
+    {em:'🍜',name:'Reisnudeln',amount:'400 g'},{em:'🍗',name:'Hähnchen',amount:'400 g'},
+    {em:'🥚',name:'Eier',amount:'3 Stück'},{em:'🧅',name:'Frühlingszwiebeln',amount:'4 Stück'},
+    {em:'🌾',name:'Erdnüsse',amount:'80 g'},{em:'🫙',name:'Fischsauce',amount:'3 EL'},
+    {em:'🍯',name:'Palmzucker',amount:'1 EL'},{em:'🍋',name:'Limette',amount:'2 Stück'}
+  ]},
+  {id:27,name:'Risotto ai Funghi',em:'🍄',time:45,tags:['Vegetarisch','Italienisch'],ingredients:[
+    {em:'🍚',name:'Arborio-Reis',amount:'400 g'},{em:'🍄',name:'Steinpilze',amount:'50 g'},
+    {em:'🍄',name:'Champignons',amount:'300 g'},{em:'🧅',name:'Schalotten',amount:'3 Stück'},
+    {em:'🧄',name:'Knoblauch',amount:'2 Zehen'},{em:'🍷',name:'Weißwein',amount:'150 ml'},
+    {em:'🫙',name:'Gemüsebrühe',amount:'1,2 L'},{em:'🧀',name:'Parmesan',amount:'80 g'},
+    {em:'🧈',name:'Butter',amount:'60 g'}
+  ]},
+  {id:28,name:'Falafel & Hummus',em:'🧆',time:40,tags:['Vegetarisch','Orientalisch'],ingredients:[
+    {em:'🌾',name:'Kichererbsen (Dose)',amount:'2 × 400 g'},{em:'🧅',name:'Zwiebel',amount:'1 Stück'},
+    {em:'🧄',name:'Knoblauch',amount:'3 Zehen'},{em:'🌿',name:'Petersilie',amount:'1 Bund'},
+    {em:'🌶️',name:'Kreuzkümmel',amount:'1 TL'},{em:'🫙',name:'Tahini',amount:'3 EL'},
+    {em:'🍋',name:'Zitrone',amount:'1 Stück'},{em:'🫓',name:'Pita-Brot',amount:'4 Stück'}
+  ]},
+  {id:29,name:'Poké Bowl',em:'🥗',time:25,tags:['Fisch','Asiatisch','Schnell'],ingredients:[
+    {em:'🍚',name:'Sushi-Reis',amount:'400 g'},{em:'🐟',name:'Thunfisch (roh)',amount:'300 g'},
+    {em:'🥑',name:'Avocado',amount:'2 Stück'},{em:'🥒',name:'Gurke',amount:'1 Stück'},
+    {em:'🥕',name:'Karotten',amount:'2 Stück'},{em:'🥫',name:'Sojasauce',amount:'3 EL'},
+    {em:'🌾',name:'Sesam',amount:'2 EL'},{em:'🌶️',name:'Sriracha',amount:'1 EL'}
+  ]},
+  {id:30,name:'Moussaka',em:'🥘',time:90,tags:['Griechisch','Fleisch'],ingredients:[
+    {em:'🍆',name:'Auberginen',amount:'3 Stück'},{em:'🥩',name:'Lammhack',amount:'500 g'},
+    {em:'🍅',name:'Tomaten (Dose)',amount:'400 g'},{em:'🥛',name:'Milch',amount:'500 ml'},
+    {em:'🧈',name:'Butter',amount:'60 g'},{em:'🌾',name:'Mehl',amount:'60 g'},
+    {em:'🧀',name:'Parmesan',amount:'60 g'},{em:'🌿',name:'Zimt',amount:'½ TL'}
+  ]},
+  // --- Pasta mit Fleisch (3) ---
+  {id:31,name:'Spaghetti Carbonara',em:'🍝',time:25,tags:['Pasta','Fleisch','Schnell'],ingredients:[
+    {em:'🍝',name:'Spaghetti',amount:'400 g'},{em:'🥓',name:'Guanciale/Speck',amount:'200 g'},
+    {em:'🥚',name:'Eigelb',amount:'6 Stück'},{em:'🧀',name:'Pecorino Romano',amount:'100 g'},
+    {em:'🧀',name:'Parmesan',amount:'50 g'},{em:'🧂',name:'Schwarzer Pfeffer',amount:'großzügig'}
+  ]},
+  {id:32,name:'Lasagne Bianca mit Hackfleisch',em:'🫙',time:70,tags:['Pasta','Fleisch'],ingredients:[
+    {em:'🌾',name:'Lasagneblätter',amount:'250 g'},{em:'🥩',name:'Kalbshackfleisch',amount:'500 g'},
+    {em:'🥛',name:'Milch',amount:'700 ml'},{em:'🧈',name:'Butter',amount:'70 g'},
+    {em:'🌾',name:'Mehl',amount:'70 g'},{em:'🧀',name:'Mozzarella',amount:'250 g'},
+    {em:'🧀',name:'Parmesan',amount:'80 g'},{em:'🌿',name:'Muskatnuss',amount:'1 Prise'}
+  ]},
+  {id:33,name:'Rindergeschnetzeltes mit Bandnudeln',em:'🍝',time:40,tags:['Pasta','Fleisch'],ingredients:[
+    {em:'🍝',name:'Bandnudeln',amount:'400 g'},{em:'🥩',name:'Rinderfilet',amount:'500 g'},
+    {em:'🍄',name:'Champignons',amount:'300 g'},{em:'🧅',name:'Schalotten',amount:'3 Stück'},
+    {em:'🫙',name:'Crème fraîche',amount:'200 g'},{em:'🫙',name:'Rinderfond',amount:'200 ml'},
+    {em:'🍷',name:'Rotwein',amount:'100 ml'},{em:'🌿',name:'Thymian',amount:'3 Zweige'}
+  ]},
+  // --- Fleisch (ohne Nudeln) ---
+  {id:34,name:'Schweinebraten mit Knödeln',em:'🍖',time:120,tags:['Fleisch','Klassisch'],ingredients:[
+    {em:'🥩',name:'Schweineschulter',amount:'1,5 kg'},{em:'🧅',name:'Zwiebeln',amount:'3 Stück'},
+    {em:'🥕',name:'Karotten',amount:'3 Stück'},{em:'🧄',name:'Knoblauch',amount:'4 Zehen'},
+    {em:'🍺',name:'Dunkelbier',amount:'330 ml'},{em:'🫙',name:'Fleischbrühe',amount:'400 ml'},
+    {em:'🥔',name:'Kartoffelknödel',amount:'8 Stück'},{em:'🌿',name:'Majoran',amount:'1 TL'}
+  ]},
+  {id:35,name:'Hähnchenspieße & Couscous',em:'🍢',time:30,tags:['Geflügel','Grill','Schnell'],ingredients:[
+    {em:'🍗',name:'Hähnchenbrust',amount:'600 g'},{em:'🌾',name:'Couscous',amount:'300 g'},
+    {em:'🫑',name:'Paprika',amount:'2 Stück'},{em:'🧅',name:'Rote Zwiebel',amount:'2 Stück'},
+    {em:'🫒',name:'Olivenöl',amount:'4 EL'},{em:'🌿',name:'Kreuzkümmel & Paprika',amount:'je 1 TL'},
+    {em:'🍋',name:'Zitrone',amount:'1 Stück'},{em:'🌿',name:'Minze',amount:'½ Bund'}
+  ]},
+  {id:36,name:'Pulled Pork Wraps',em:'🌯',time:180,tags:['Fleisch','Amerikanisch'],ingredients:[
+    {em:'🥩',name:'Schweinenacken',amount:'1,2 kg'},{em:'🌯',name:'Tortilla-Wraps',amount:'8 Stück'},
+    {em:'🥬',name:'Rotkohl',amount:'½ Kopf'},{em:'🥕',name:'Karotten',amount:'2 Stück'},
+    {em:'🫙',name:'BBQ-Sauce',amount:'150 ml'},{em:'🫙',name:'Apfelessig',amount:'3 EL'},
+    {em:'🧅',name:'Zwiebeln',amount:'2 Stück'},{em:'🌶️',name:'Paprikapulver geräuchert',amount:'2 TL'}
+  ]},
+  {id:37,name:'Hähnchen Tikka Masala',em:'🍛',time:45,tags:['Geflügel','Indisch'],ingredients:[
+    {em:'🍗',name:'Hähnchenbrust',amount:'600 g'},{em:'🥛',name:'Kokosmilch',amount:'400 ml'},
+    {em:'🍅',name:'Tomaten (Dose)',amount:'400 g'},{em:'🧅',name:'Zwiebeln',amount:'2 Stück'},
+    {em:'🧄',name:'Knoblauch',amount:'4 Zehen'},{em:'🌿',name:'Ingwer',amount:'20 g'},
+    {em:'🌶️',name:'Garam Masala',amount:'2 TL'},{em:'🍚',name:'Basmati-Reis',amount:'320 g'}
+  ]},
+  {id:38,name:'Kalbsmedaillons mit Pilzrahm',em:'🥩',time:35,tags:['Fleisch','Klassisch'],ingredients:[
+    {em:'🥩',name:'Kalbsmedaillons',amount:'8 Stück'},{em:'🍄',name:'Steinpilze & Champignons',amount:'400 g'},
+    {em:'🫙',name:'Sahne',amount:'250 ml'},{em:'🍷',name:'Weißwein',amount:'100 ml'},
+    {em:'🧅',name:'Schalotten',amount:'3 Stück'},{em:'🧈',name:'Butter',amount:'50 g'},
+    {em:'🌿',name:'Thymian',amount:'3 Zweige'},{em:'🥔',name:'Kartoffelpüree',amount:'600 g'}
+  ]},
+  {id:39,name:'Entrecôte mit Béarnaise',em:'🥩',time:30,tags:['Fleisch','Grill','Klassisch'],ingredients:[
+    {em:'🥩',name:'Entrecôte',amount:'4 × 220 g'},{em:'🥚',name:'Eigelb',amount:'3 Stück'},
+    {em:'🧈',name:'Butter',amount:'150 g'},{em:'🌿',name:'Estragon',amount:'½ Bund'},
+    {em:'🍷',name:'Weißwein',amount:'50 ml'},{em:'🍋',name:'Zitrone',amount:'½ Stück'},
+    {em:'🧂',name:'Salz & weißer Pfeffer',amount:'nach Bedarf'},{em:'🥔',name:'Pommes frites',amount:'600 g'}
+  ]},
+  {id:40,name:'Lammlachse mit Rosmarin-Kartoffeln',em:'🥩',time:40,tags:['Fleisch','Grill'],ingredients:[
+    {em:'🥩',name:'Lammlachse',amount:'600 g'},{em:'🥔',name:'Kartoffeln',amount:'800 g'},
+    {em:'🌿',name:'Rosmarin',amount:'4 Zweige'},{em:'🧄',name:'Knoblauch',amount:'4 Zehen'},
+    {em:'🫒',name:'Olivenöl',amount:'4 EL'},{em:'🍋',name:'Zitrone',amount:'1 Stück'},
+    {em:'🌿',name:'Minze',amount:'½ Bund'},{em:'🧂',name:'Fleur de Sel',amount:'nach Bedarf'}
+  ]},
+  {id:41,name:'Hähnchen-Geschnetzeltes Zürich',em:'🍗',time:30,tags:['Geflügel','Klassisch'],ingredients:[
+    {em:'🍗',name:'Hähnchenbrust',amount:'600 g'},{em:'🍄',name:'Champignons',amount:'300 g'},
+    {em:'🧅',name:'Schalotten',amount:'3 Stück'},{em:'🫙',name:'Sahne',amount:'250 ml'},
+    {em:'🍷',name:'Weißwein',amount:'100 ml'},{em:'🧈',name:'Butter',amount:'40 g'},
+    {em:'🌿',name:'Petersilie',amount:'½ Bund'},{em:'🥔',name:'Rösti',amount:'4 Stück'}
+  ]},
+  {id:42,name:'Rinderroulade mit Rotkohl',em:'🥩',time:100,tags:['Fleisch','Klassisch'],ingredients:[
+    {em:'🥩',name:'Rinderrouladen',amount:'4 Stück'},{em:'🥓',name:'Speck',amount:'100 g'},
+    {em:'🥒',name:'Gurken',amount:'2 Stück'},{em:'🌶️',name:'Senf',amount:'3 EL'},
+    {em:'🧅',name:'Zwiebeln',amount:'2 Stück'},{em:'🫙',name:'Rinderfond',amount:'500 ml'},
+    {em:'🥬',name:'Rotkohl',amount:'½ Kopf'},{em:'🥔',name:'Kartoffelklöße',amount:'8 Stück'}
+  ]},
+  {id:43,name:'Hähnchenbrust Hawaii',em:'🍍',time:35,tags:['Geflügel','Schnell'],ingredients:[
+    {em:'🍗',name:'Hähnchenbrust',amount:'4 Stück'},{em:'🍍',name:'Ananas',amount:'½ Stück'},
+    {em:'🫑',name:'Paprika',amount:'2 Stück'},{em:'🧅',name:'Zwiebel',amount:'1 Stück'},
+    {em:'🫙',name:'Sojasauce',amount:'3 EL'},{em:'🍯',name:'Honig',amount:'2 EL'},
+    {em:'🧄',name:'Knoblauch',amount:'2 Zehen'},{em:'🍚',name:'Reis',amount:'320 g'}
+  ]},
+  // --- Fisch ---
+  {id:44,name:'Forelle Müllerin',em:'🐟',time:25,tags:['Fisch','Klassisch','Schnell'],ingredients:[
+    {em:'🐟',name:'Forellen',amount:'4 Stück'},{em:'🧈',name:'Butter',amount:'100 g'},
+    {em:'🌾',name:'Mehl',amount:'80 g'},{em:'🍋',name:'Zitrone',amount:'2 Stück'},
+    {em:'🌿',name:'Petersilie',amount:'1 Bund'},{em:'🥔',name:'Salzkartoffeln',amount:'700 g'},
+    {em:'🧂',name:'Salz & Pfeffer',amount:'nach Bedarf'}
+  ]},
+  {id:45,name:'Garnelen-Pfanne Thai-Art',em:'🍤',time:20,tags:['Fisch','Asiatisch','Schnell'],ingredients:[
+    {em:'🍤',name:'Riesengarnelen',amount:'600 g'},{em:'🥦',name:'Brokkoli',amount:'1 Kopf'},
+    {em:'🫑',name:'Paprika',amount:'2 Stück'},{em:'🧄',name:'Knoblauch',amount:'3 Zehen'},
+    {em:'🌿',name:'Ingwer',amount:'20 g'},{em:'🥫',name:'Sojasauce',amount:'3 EL'},
+    {em:'🍯',name:'Honig',amount:'1 EL'},{em:'🍚',name:'Jasmin-Reis',amount:'320 g'}
+  ]},
+  {id:46,name:'Kabeljau auf Ratatouille',em:'🐠',time:40,tags:['Fisch','Mediterranisch'],ingredients:[
+    {em:'🐠',name:'Kabeljaufilet',amount:'4 × 180 g'},{em:'🍆',name:'Aubergine',amount:'1 Stück'},
+    {em:'🫑',name:'Paprika',amount:'2 Stück'},{em:'🥒',name:'Zucchini',amount:'2 Stück'},
+    {em:'🍅',name:'Tomaten',amount:'4 Stück'},{em:'🧄',name:'Knoblauch',amount:'3 Zehen'},
+    {em:'🫒',name:'Olivenöl',amount:'4 EL'},{em:'🌿',name:'Thymian & Rosmarin',amount:'je 2 Zweige'}
+  ]},
+  // --- Vegetarisch ---
+  {id:47,name:'Ofengemüse mit Halloumi',em:'🧀',time:40,tags:['Vegetarisch'],ingredients:[
+    {em:'🫑',name:'Paprika',amount:'3 Stück'},{em:'🍆',name:'Aubergine',amount:'1 Stück'},
+    {em:'🥒',name:'Zucchini',amount:'2 Stück'},{em:'🧅',name:'Rote Zwiebeln',amount:'2 Stück'},
+    {em:'🧀',name:'Halloumi',amount:'400 g'},{em:'🫒',name:'Olivenöl',amount:'4 EL'},
+    {em:'🌿',name:'Za\u02bcatar',amount:'2 TL'},{em:'🍋',name:'Zitrone',amount:'1 Stück'}
+  ]},
+  {id:48,name:'Indisches Chana Masala',em:'🫘',time:35,tags:['Vegetarisch','Indisch'],ingredients:[
+    {em:'🌾',name:'Kichererbsen (Dose)',amount:'2 × 400 g'},{em:'🍅',name:'Tomaten (Dose)',amount:'400 g'},
+    {em:'🧅',name:'Zwiebeln',amount:'2 Stück'},{em:'🧄',name:'Knoblauch',amount:'3 Zehen'},
+    {em:'🌿',name:'Ingwer',amount:'20 g'},{em:'🌶️',name:'Garam Masala',amount:'2 TL'},
+    {em:'🍚',name:'Basmati-Reis',amount:'320 g'},{em:'🌿',name:'Koriander',amount:'1 Bund'}
+  ]},
+];
+
+/* ===================== STATE ===================== */
+let weekOffset = 0;
+let plan = {};       // key -> {recipeId, personId}
+let suggestions = {};// key -> recipe | 'loading'
+let persons = [
+  {id:1, name:'Mama', color: PERSON_COLORS[0]},
+  {id:2, name:'Papa', color: PERSON_COLORS[1]},
+];
+let nextPersonId = 3;
+let activePickerKey = null;
+let activeDetailKey = null;
+let detailSelectedPerson = null;
+
+/* ===================== HELPERS ===================== */
+function getMonday(offset) {
+  const now = new Date(), day = now.getDay();
+  const mon = new Date(now);
+  mon.setDate(now.getDate() + (day===0?-6:1-day) + offset*7);
+  mon.setHours(0,0,0,0); return mon;
+}
+function getWeekDays(offset) {
+  const mon = getMonday(offset);
+  return Array.from({length:7},(_,i)=>{ const d=new Date(mon); d.setDate(mon.getDate()+i); return d; });
+}
+function isToday(d) { const t=new Date(); return d.getDate()===t.getDate()&&d.getMonth()===t.getMonth()&&d.getFullYear()===t.getFullYear(); }
+function dateKey(d) { return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; }
+function getKW(d) {
+  const jan4=new Date(d.getFullYear(),0,4), w1=new Date(jan4);
+  w1.setDate(jan4.getDate()-(jan4.getDay()||7)+1);
+  return Math.ceil(((d-w1)/86400000+1)/7);
+}
+function showToast(msg) {
+  const t=document.getElementById('toast'); t.textContent=msg;
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+/* ===================== PERSONS ===================== */
+function renderPersonsBar() {
+  const el = document.getElementById('personTags');
+  el.innerHTML = persons.map(p=>`
+    <span class="person-tag">
+      <span class="dot" style="background:${p.color}"></span>
+      ${p.name}
+      <button class="remove-person-btn" onclick="removePerson(${p.id})" title="Entfernen">&#215;</button>
+    </span>`).join('');
+}
+function addPerson() {
+  const inp = document.getElementById('newPersonInput');
+  const name = inp.value.trim();
+  if (!name) return;
+  const color = PERSON_COLORS[nextPersonId % PERSON_COLORS.length];
+  persons.push({id:nextPersonId++, name, color});
+  inp.value = '';
+  renderPersonsBar();
+}
+function removePerson(id) {
+  persons = persons.filter(p=>p.id!==id);
+  // remove assignments
+  Object.keys(plan).forEach(k=>{ if(plan[k].personId===id) plan[k].personId=null; });
+  renderPersonsBar(); render();
+}
+
+/* ===================== MAIN RENDER ===================== */
+function render() {
+  const days = getWeekDays(weekOffset);
+  const first=days[0], last=days[6];
+  document.getElementById('weekLabel').textContent = weekOffset===0?'Diese Woche':weekOffset===-1?'Letzte Woche':weekOffset===1?'Nächste Woche':'KW '+getKW(first);
+  document.getElementById('weekTitle').textContent = weekOffset===0?'Diese Woche':weekOffset===-1?'Letzte Woche':weekOffset===1?'Nächste Woche':'Woche '+getKW(first);
+  document.getElementById('weekRange').textContent = `${first.getDate()}. ${MONTHS[first.getMonth()]} – ${last.getDate()}. ${MONTHS[last.getMonth()]} ${last.getFullYear()}`;
+
+  const list = document.getElementById('daysList');
+  list.innerHTML = '';
+
+  days.forEach((d,di) => {
+    const today = isToday(d);
+    const key = dateKey(d);
+    const entry = plan[key];
+    const recipe = entry ? RECIPES.find(r=>r.id===entry.recipeId) : null;
+    const person = entry?.personId ? persons.find(p=>p.id===entry.personId) : null;
+    const sug = suggestions[key];
+
+    const card = document.createElement('div');
+    card.className = 'day-card'+(today?' today':'');
+    card.style.animationDelay = (di*0.04)+'s';
+
+    // Head
+    card.innerHTML = `
+      <div class="day-head">
+        <div class="day-num">${d.getDate()}</div>
+        <div class="day-info">
+          <div class="day-name">${WEEKDAYS[d.getDay()]}</div>
+          <div class="day-date-full">${d.getDate()}. ${MONTHS[d.getMonth()]} ${d.getFullYear()}</div>
+        </div>
+        <div class="day-head-right">
+          ${today?'<span class="today-badge">Heute</span>':''}
+          <button class="day-suggest-btn" id="dsb-${di}" onclick="suggestDay('${key}',${di})">
+            ✨ Vorschlagen
+          </button>
+        </div>
+      </div>`;
+
+    // Dinner cell
+    const cell = document.createElement('div');
+    cell.className = 'dinner-cell';
+
+    let inner = `<div class="dinner-label">Abendessen</div><div class="dinner-content">`;
+    if (recipe) {
+      inner += `<span class="dinner-emoji">${recipe.em}</span>
+        <div class="dinner-info">
+          <div class="dinner-name">${recipe.name}</div>
+          ${person ? `<div class="dinner-person"><span class="pdot" style="background:${person.color}"></span>${person.name} kocht</div>` : '<div class="dinner-person">Niemand zugewiesen</div>'}
+        </div>
+        <button class="del-btn" onclick="delMeal(event,'${key}')" title="Entfernen">&#215;</button>`;
+    } else {
+      inner += `<span class="dinner-empty">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><line x1="6" y1="1" x2="6" y2="11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="1" y1="6" x2="11" y2="6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Gericht hinzufügen</span>`;
+    }
+    inner += `</div>`;
+
+    // AI chip
+    if (!recipe && sug) {
+      if (sug==='loading') {
+        inner += `<div class="loading-chip"><div class="mini-spin"></div> KI denkt nach…</div>`;
+      } else {
+        inner += `<div class="ai-suggestion">
+          <div class="ai-chip">✨ <span class="ai-chip-text">${sug.em} ${sug.name}</span></div>
+          <button class="ai-accept-btn" onclick="acceptSug(event,'${key}',${sug.id})">✓ Übernehmen</button>
+        </div>`;
+      }
+    }
+
+    cell.innerHTML = inner;
+    cell.addEventListener('click', e => {
+      if (e.target.closest('.del-btn')||e.target.closest('.ai-accept-btn')) return;
+      if (recipe) openDetail(key);
+      else openPicker(key, WEEKDAYS[d.getDay()]);
+    });
+    card.appendChild(cell);
+    list.appendChild(card);
+  });
+}
+
+function delMeal(e,key) { e.stopPropagation(); delete plan[key]; render(); }
+function acceptSug(e,key,id) {
+  e.stopPropagation();
+  plan[key]={recipeId:id,personId:null};
+  delete suggestions[key];
+  render(); showToast('Gericht übernommen ✓');
+}
+function shiftWeek(n) { weekOffset+=n; render(); }
+
+/* ===================== PICKER ===================== */
+function openPicker(key, dayName) {
+  activePickerKey = key;
+  document.getElementById('pickerTitle').textContent = `${dayName} – Gericht wählen`;
+  document.getElementById('searchBox').value = '';
+  renderPickerList();
+  document.getElementById('pickerOverlay').classList.add('open');
+}
+function closePicker() { document.getElementById('pickerOverlay').classList.remove('open'); activePickerKey=null; }
+function renderPickerList() {
+  const q = document.getElementById('searchBox').value.toLowerCase();
+  const filtered = RECIPES.filter(r=>!q||r.name.toLowerCase().includes(q)||r.tags.some(t=>t.toLowerCase().includes(q)));
+  document.getElementById('recipeList').innerHTML = filtered.map(r=>`
+    <button class="recipe-btn" onclick="pickRecipe(${r.id})">
+      <span class="em">${r.em}</span>
+      <span class="rname">${r.name}</span>
+      <span style="font-size:11px;color:var(--text3);margin-right:6px">${r.time} Min</span>
+      <span class="arr">›</span>
+    </button>`).join('');
+}
+function pickRecipe(id) {
+  const key = activePickerKey;
+  plan[key] = {recipeId:id, personId:null};
+  delete suggestions[key];
+  closePicker();
+  openDetail(key);
+}
+
+/* ===================== DETAIL ===================== */
+function openDetail(key) {
+  activeDetailKey = key;
+  const entry = plan[key];
+  const recipe = RECIPES.find(r=>r.id===entry.recipeId);
+  detailSelectedPerson = entry.personId || null;
+
+  document.getElementById('dEmoji').textContent = recipe.em;
+  document.getElementById('dTitle').textContent = recipe.name;
+  document.getElementById('dMeta').textContent = `⏱ ${recipe.time} Min  •  ${recipe.tags.join(', ')}`;
+
+  document.getElementById('dIngredients').innerHTML = recipe.ingredients.map(i=>`
+    <div class="ingredient-item">
+      <span class="ing-emoji">${i.em}</span>
+      <span class="ing-name">${i.name}</span>
+      <span class="ing-amount">${i.amount}</span>
+    </div>`).join('');
+
+  renderPersonSelect();
+  document.getElementById('detailOverlay').classList.add('open');
+}
+function closeDetail() { document.getElementById('detailOverlay').classList.remove('open'); activeDetailKey=null; }
+function renderPersonSelect() {
+  document.getElementById('dPersonSelect').innerHTML =
+    `<button class="no-person-opt${detailSelectedPerson===null?' selected':''}" onclick="selectPerson(null)">Niemand</button>`+
+    persons.map(p=>`
+      <button class="person-option${detailSelectedPerson===p.id?' selected':''}" onclick="selectPerson(${p.id})">
+        <span class="pdot" style="background:${p.color}"></span>${p.name}
+      </button>`).join('');
+}
+function selectPerson(id) { detailSelectedPerson=id; renderPersonSelect(); }
+function saveDetail() {
+  if (activeDetailKey && plan[activeDetailKey]) {
+    plan[activeDetailKey].personId = detailSelectedPerson;
+  }
+  closeDetail(); render(); showToast('Gespeichert ✓');
+}
+
+/* ===================== AI SUGGESTIONS ===================== */
+async function fetchSuggestions(items) {
+  items.forEach(({key})=>{ suggestions[key]='loading'; });
+  render();
+
+  const planned = Object.values(plan).map(e=>{ const r=RECIPES.find(x=>x.id===e.recipeId); return r?r.name:''; }).filter(Boolean);
+  const recipeOptions = RECIPES.map(r=>`${r.id}:${r.name}(${r.tags.join(',')})`).join(', ');
+  const lines = items.map(({dayName})=>`- ${dayName}: Abendessen`).join('\n');
+
+  const prompt = `Du bist ein Ernährungsberater. Schlage für jeden Tag unten ein abwechslungsreiches Abendessen aus der Liste vor. Vermeide bereits geplante Gerichte und sorge für Vielfalt (nicht zweimal dasselbe Kategorie hintereinander).
+
+Bereits geplant: ${planned.length?planned.join(', '):'keine'}
+Verfügbare Gerichte: ${recipeOptions}
+
+Schlage vor:
+${lines}
+
+Antworte NUR mit JSON-Array, kein Text, keine Backticks:
+[{"dayName":"Montag","id":RECIPE_ID}]`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:500,messages:[{role:'user',content:prompt}]})
+    });
+    const data = await resp.json();
+    const text = data.content?.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim();
+    const result = JSON.parse(text);
+    result.forEach(({dayName,id})=>{
+      const match = items.find(x=>x.dayName===dayName);
+      if (match) { const r=RECIPES.find(x=>x.id===id); if(r) suggestions[match.key]=r; else delete suggestions[match.key]; }
+    });
+  } catch(e) {
+    items.forEach(({key})=>delete suggestions[key]);
+    showToast('Fehler beim Laden der Vorschläge');
+  }
+  render();
+}
+
+async function suggestDay(key, di) {
+  const days = getWeekDays(weekOffset);
+  const d = days[di];
+  if (plan[key]) { showToast('Tag bereits geplant'); return; }
+  const btn = document.getElementById(`dsb-${di}`);
+  if(btn){btn.disabled=true;btn.innerHTML=`<div class="mini-spin"></div> Lädt…`;}
+  await fetchSuggestions([{key, dayName:WEEKDAYS[d.getDay()]}]);
+  if(btn){btn.disabled=false;btn.innerHTML=`✨ Vorschlagen`;}
+}
+
+async function suggestAll() {
+  const btn = document.getElementById('suggestAllBtn');
+  btn.disabled=true; btn.innerHTML=`<div class="spinner"></div><span> Lädt…</span>`;
+  const days = getWeekDays(weekOffset);
+  const items = days.map(d=>({key:dateKey(d),dayName:WEEKDAYS[d.getDay()]})).filter(x=>!plan[x.key]);
+  if (!items.length){showToast('Alle Tage bereits geplant');btn.disabled=false;btn.innerHTML=`<span>✨</span><span> Woche vorschlagen</span>`;return;}
+  await fetchSuggestions(items);
+  btn.disabled=false; btn.innerHTML=`<span>✨</span><span> Woche vorschlagen</span>`;
+  showToast('Vorschläge bereit – ✓ zum Übernehmen klicken');
+}
+
+function overlayClick(e,id){if(e.target===document.getElementById(id)){if(id==='pickerOverlay')closePicker();else closeDetail();}}
+
+/* ===================== INIT ===================== */
+renderPersonsBar();
+render();
+</script>
+</body>
+</html>
